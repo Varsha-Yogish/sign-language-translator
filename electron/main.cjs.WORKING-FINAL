@@ -1,0 +1,163 @@
+﻿const { app, BrowserWindow, session } = require("electron");
+const path = require("path");
+const fs = require("fs");
+
+let mainWindow;
+
+const ROOT = path.join(__dirname, "..");
+const DIST = path.join(ROOT, "dist");
+const PUBLIC = path.join(ROOT, "public");
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 950,
+    minWidth: 1100,
+    minHeight: 700,
+    show: false,
+    backgroundColor: "#0b1220",
+
+    icon: path.join(
+      PUBLIC,
+      "images",
+      "signai-logo.png"
+    ),
+
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  });
+
+  /*
+   * React uses:
+   *
+   * /images/...
+   * /signs/...
+   * /models/...
+   *
+   * Those paths work in Vite's web server but not directly
+   * with Electron's file:// protocol.
+   *
+   * Redirect them to the real public directory.
+   */
+  session.defaultSession.webRequest.onBeforeRequest(
+    {
+      urls: [
+        "file:///images/*",
+        "file:///signs/*",
+        "file:///models/*",
+        "file:///favicon.svg",
+        "file:///icons.svg",
+        "file:///manifest.webmanifest"
+      ]
+    },
+    (details, callback) => {
+      try {
+        const url = new URL(details.url);
+        const relativePath = decodeURIComponent(url.pathname)
+          .replace(/^\/+/, "");
+
+        const target = path.join(PUBLIC, relativePath);
+
+        if (
+          fs.existsSync(target) &&
+          target.startsWith(PUBLIC)
+        ) {
+          callback({
+            redirectURL: "file://" + target.replace(/\\/g, "/")
+          });
+          return;
+        }
+
+        console.error("Asset not found:", target);
+        callback({});
+      } catch (error) {
+        console.error("Asset redirect error:", error);
+        callback({});
+      }
+    }
+  );
+
+  const indexPath = path.join(DIST, "index.html");
+
+  console.log("======================================");
+  console.log("SignAI Desktop");
+  console.log("======================================");
+  console.log("Root:", ROOT);
+  console.log("Dist:", DIST);
+  console.log("Index:", indexPath);
+  console.log("Index exists:", fs.existsSync(indexPath));
+  console.log("Logo exists:", fs.existsSync(
+    path.join(PUBLIC, "images", "signai-logo.png")
+  ));
+  console.log("Model exists:", fs.existsSync(
+    path.join(PUBLIC, "models", "hand_landmarker.task")
+  ));
+  console.log("======================================");
+
+  mainWindow.loadFile(indexPath);
+
+  mainWindow.webContents.on("did-finish-load", () => {
+    console.log("SIGNAL: SignAI renderer loaded.");
+    mainWindow.show();
+  });
+
+  mainWindow.webContents.on(
+    "did-fail-load",
+    (_event, errorCode, errorDescription, validatedURL) => {
+      console.error("======================================");
+      console.error("SIGNAL: RENDERER LOAD FAILED");
+      console.error("Error code:", errorCode);
+      console.error("Description:", errorDescription);
+      console.error("URL:", validatedURL);
+      console.error("======================================");
+
+      mainWindow.show();
+    }
+  );
+
+  mainWindow.webContents.on(
+    "console-message",
+    (_event, level, message, line, sourceId) => {
+      console.log(
+        `[SignAI JS] ${message} | ${sourceId}:${line}`
+      );
+    }
+  );
+
+  mainWindow.on("closed", () => {
+    mainWindow = null;
+  });
+}
+
+app.whenReady().then(() => {
+  session.defaultSession.setPermissionRequestHandler(
+    (_webContents, permission, callback) => {
+      if (
+        permission === "media" ||
+        permission === "camera" ||
+        permission === "microphone"
+      ) {
+        callback(true);
+      } else {
+        callback(false);
+      }
+    }
+  );
+
+  createWindow();
+
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) {
+      createWindow();
+    }
+  });
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+  }
+});

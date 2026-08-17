@@ -1,0 +1,9 @@
+﻿node_modules/
+.venv/
+dist/
+dist-old/
+app-dist/
+.env
+*.log
+
+sign-language-translator/

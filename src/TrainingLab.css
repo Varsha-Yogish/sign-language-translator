@@ -1,0 +1,256 @@
+﻿
+/* =========================================================
+   AI TRAINING LAB
+========================================================= */
+.training-lab-card{margin-top:28px;overflow:hidden}
+.training-lab-intro{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.training-lab-intro>div{padding:18px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.04);text-align:center}
+.training-lab-intro strong{display:block;font-size:30px}
+.training-lab-intro span{display:block;margin-top:5px;opacity:.72;font-size:13px}
+.training-controls{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:18px 0}
+.training-controls label{display:flex;flex-direction:column;gap:8px;font-weight:700;font-size:14px}
+.training-controls select,.training-controls input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(0,0,0,.22);color:inherit}
+.training-camera{position:relative;width:100%;min-height:430px;border-radius:20px;overflow:hidden;background:#05070b;border:1px solid rgba(255,255,255,.1)}
+.training-camera video{width:100%;height:100%;min-height:430px;display:block;object-fit:cover;transform:scaleX(-1)}
+.training-camera canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scaleX(-1)}
+.training-camera-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,7,11,.82);font-size:58px}
+.training-camera-off strong{font-size:22px}.training-camera-off span{font-size:14px;opacity:.7}
+.training-status{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 8px}
+.training-status>*{padding:9px 12px;border-radius:999px;background:rgba(255,255,255,.06);font-size:13px}
+.training-message{margin:12px 0;padding:12px 14px;border-radius:12px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.14)}
+.active-toggle{outline:2px solid rgba(0,229,255,.35)}
+.ready-chip{color:#65f6a4}
+.training-table{margin-top:22px;display:grid;gap:8px}
+.training-row{display:grid;grid-template-columns:180px 55px 1fr;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.training-row>strong{text-align:right}.training-row>div{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.training-row i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#00e5ff,#7c5cff)}
+.training-warning{margin-top:18px;font-size:13px;opacity:.72;line-height:1.6}
+@media(max-width:700px){.training-lab-intro{grid-template-columns:1fr}.training-controls{grid-template-columns:1fr}.training-camera,.training-camera video{min-height:300px}.training-row{grid-template-columns:130px 45px 1fr}.training-status{gap:6px}}
+
+/* =========================================================
+   NEXT-LEVEL REALISTIC SIGN SEQUENCE PLAYER
+========================================================= */
+.next-level-demo{
+  display:grid;
+  grid-template-columns:minmax(280px,.78fr) minmax(420px,1.22fr);
+  gap:22px;
+  align-items:stretch;
+  margin-top:22px;
+  padding:18px;
+  border:1px solid rgba(0,229,255,.22);
+  border-radius:20px;
+  background:linear-gradient(135deg,rgba(0,229,255,.045),rgba(124,92,255,.055));
+}
+.demo-kicker{
+  display:inline-flex;
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#7cecff;
+  background:rgba(0,229,255,.08);
+  border:1px solid rgba(0,229,255,.18);
+}
+.next-level-demo h3{font-size:30px;margin:14px 0 6px}
+.demo-progress-line{display:flex;justify-content:space-between;gap:10px;margin:16px 0 10px;font-size:12px;opacity:.82}
+.demo-step-strip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.demo-step-chip{
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.035);
+  color:inherit;
+  border-radius:10px;
+  padding:8px 10px;
+  cursor:pointer;
+  font-size:11px;
+  transition:.2s ease;
+}
+.demo-step-chip:hover{transform:translateY(-1px);border-color:rgba(0,229,255,.35)}
+.demo-step-chip span{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;margin-right:6px;background:rgba(255,255,255,.08);font-size:10px}
+.demo-step-chip.active{border-color:rgba(0,229,255,.65);background:rgba(0,229,255,.11);box-shadow:0 0 20px rgba(0,229,255,.08)}
+.demo-controls{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;gap:8px;margin-top:10px}
+.demo-controls button{min-height:40px;font-size:11px}
+.demo-speed-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;font-size:11px;opacity:.9}
+.demo-speed-control select{padding:8px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.24);color:inherit}
+.sequence-player-image{position:relative;min-height:480px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:16px;background:#030914;border:1px solid rgba(0,229,255,.16)}
+.sequence-player-image::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,229,255,.09),transparent 52%)}
+.sequence-player-image .active-demo-image{width:100%;height:100%;min-height:480px;object-fit:contain;display:block;position:relative;z-index:1}
+.sequence-image-badge{position:absolute;z-index:3;top:12px;left:12px;padding:7px 10px;border-radius:999px;background:rgba(3,9,20,.82);border:1px solid rgba(0,229,255,.3);font-size:10px;font-weight:800;letter-spacing:.08em}
+.sequence-image-caption{position:absolute;z-index:3;left:14px;right:14px;bottom:14px;text-align:center;padding:10px 12px;border-radius:10px;background:rgba(3,9,20,.78);border:1px solid rgba(255,255,255,.1);font-weight:800;letter-spacing:.04em}
+@media(max-width:900px){
+  .next-level-demo{grid-template-columns:1fr}
+  .sequence-player-image,.sequence-player-image .active-demo-image{min-height:400px}
+}
+@media(max-width:600px){
+  .next-level-demo{padding:12px}
+  .next-level-demo h3{font-size:24px}
+  .demo-controls{grid-template-columns:1fr 1fr}
+  .demo-speed-control{align-items:flex-start;flex-direction:column}
+  .sequence-player-image,.sequence-player-image .active-demo-image{min-height:320px}
+}
+
+/* =========================================================
+   UNIFIED SIGN AI THEME + 5-COLUMN REALISTIC DEMONSTRATION
+   ========================================================= */
+
+/* Keep all new controls visually consistent with the main app cards. */
+.next-level-demo,
+.active-demo-panel {
+  color: inherit;
+  background: linear-gradient(145deg, rgba(255,255,255,.035), rgba(255,255,255,.018));
+  border: 1px solid rgba(255,255,255,.10);
+  box-shadow: 0 14px 40px rgba(0,0,0,.16);
+}
+
+.next-level-demo .demo-kicker,
+.next-level-demo .demo-step-chip,
+.next-level-demo .demo-speed-control select,
+.next-level-demo .demo-controls .secondary,
+.next-level-demo .demo-controls .primary {
+  font-family: inherit;
+}
+
+.next-level-demo .demo-controls button,
+.next-level-demo .demo-speed-control select,
+.next-level-demo .demo-step-chip {
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.045);
+  color: inherit;
+  box-shadow: none;
+}
+
+.next-level-demo .demo-controls button:hover,
+.next-level-demo .demo-step-chip:hover {
+  background: rgba(255,255,255,.075);
+  border-color: rgba(0,229,255,.28);
+}
+
+.next-level-demo .demo-controls .primary,
+.next-level-demo .demo-step-chip.active {
+  background: rgba(0,229,255,.10);
+  border-color: rgba(0,229,255,.34);
+  color: inherit;
+}
+
+.next-level-demo .demo-speed-control select option {
+  background: #111722;
+  color: #f4f7fb;
+}
+
+/* The realistic sign cards are now a clean 5-column table/grid. */
+.sign-animation-area {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  width: 100%;
+  align-items: stretch;
+}
+
+.sign-animation-area .sign-step {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 16px 12px !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255,255,255,.09) !important;
+  background: rgba(255,255,255,.035) !important;
+  color: inherit;
+  overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+
+.sign-animation-area .sign-step:hover {
+  transform: translateY(-3px);
+  border-color: rgba(0,229,255,.25) !important;
+  background: rgba(255,255,255,.055) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.14);
+}
+
+.sign-animation-area .big-sign {
+  width: 100%;
+  height: 190px;
+  margin: 8px 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  overflow: hidden;
+  background: rgba(0,0,0,.14);
+  border: 1px solid rgba(255,255,255,.07);
+}
+
+.sign-animation-area .big-sign img,
+.sign-animation-area .realistic-sign-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.sign-animation-area .step-number {
+  color: inherit;
+  background: rgba(255,255,255,.08);
+}
+
+.sign-animation-area .sign-step strong,
+.sign-animation-area .sign-step small {
+  color: inherit;
+}
+
+/* Light theme follows the application's existing light background. */
+.theme-light .next-level-demo,
+.theme-light .active-demo-panel {
+  background: linear-gradient(145deg, rgba(0,0,0,.025), rgba(0,0,0,.012));
+  border-color: rgba(0,0,0,.10);
+  box-shadow: 0 14px 35px rgba(0,0,0,.07);
+}
+
+.theme-light .next-level-demo .demo-controls button,
+.theme-light .next-level-demo .demo-speed-control select,
+.theme-light .next-level-demo .demo-step-chip,
+.theme-light .sign-animation-area .sign-step {
+  background: rgba(0,0,0,.025) !important;
+  border-color: rgba(0,0,0,.09) !important;
+  color: inherit;
+}
+
+.theme-light .next-level-demo .demo-controls button:hover,
+.theme-light .next-level-demo .demo-step-chip:hover,
+.theme-light .sign-animation-area .sign-step:hover {
+  background: rgba(0,0,0,.045) !important;
+  border-color: rgba(0,150,190,.28) !important;
+}
+
+.theme-light .next-level-demo .demo-controls .primary,
+.theme-light .next-level-demo .demo-step-chip.active {
+  background: rgba(0,180,210,.09) !important;
+  border-color: rgba(0,150,190,.30) !important;
+}
+
+/* Responsive: 5  3  2  1 columns. */
+@media (max-width: 1150px) {
+  .sign-animation-area {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .sign-animation-area {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .sign-animation-area .big-sign {
+    height: 160px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sign-animation-area {
+    grid-template-columns: 1fr !important;
+  }
+
+  .sign-animation-area .big-sign {
+    height: 230px;
+  }
+}
+

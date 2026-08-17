@@ -1,0 +1,13 @@
+{
+  "accuracy": 1.0,
+  "total_samples": 120,
+  "training_samples": 96,
+  "testing_samples": 24,
+  "classes": [
+    "FIST",
+    "OK",
+    "OPEN_PALM",
+    "PEACE",
+    "THUMBS_UP"
+  ]
+}
